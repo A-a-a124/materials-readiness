@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materials Readiness</title>
+<meta name="description" content="Four tools ask the four questions that matter about one spare part: weak spot, crisis, alternative, decision.">
+<link rel="stylesheet" href="suite/flight.css">
+<style>
+:root{--bg:#f5f6f7;--panel:#fff;--ink:#1d2d3e;--mute:#556b82;--dim:#8396a8;--line:#d9dfe5;--deep:#0f1a26;
+  --c-spof:#bb0000;--c-shield:#0f828f;--c-brain:#188918;--c-copilot:#b07300}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "72","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase}
+/* ---------- prologue ---------- */
+.pro{position:relative;min-height:calc(100vh - 50px);display:flex;align-items:center;overflow:hidden;color:#fff;
+  background:radial-gradient(1200px 700px at 78% 30%,#2a4058 0%,#1a2a3c 45%,var(--deep) 100%)}
+#flock{position:absolute;inset:0;width:100%;height:100%}
+.pro-in{position:relative;width:min(1180px,100% - 48px);margin:auto;padding:64px 0 56px}
+.pro .eyebrow{color:#9fb0c2;display:flex;align-items:center;gap:12px}
+.pro .eyebrow i{display:inline-flex;gap:4px}.pro .eyebrow i b{width:18px;height:3px;border-radius:2px;display:block}
+.pro h1{font-size:clamp(40px,6.4vw,82px);line-height:1.02;letter-spacing:-1.8px;margin:22px 0 20px;font-weight:700;max-width:15ch}
+.pro h1 em{font-style:normal;background:linear-gradient(90deg,#ff6b6b,#4fd1db 38%,#6ee07a 66%,#f2c46d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pro .lead{font-size:clamp(17px,1.6vw,21px);color:#c9d4e0;max-width:56ch;margin:0 0 38px}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:920px}
+.case{all:unset;cursor:pointer;display:block;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  backdrop-filter:blur(6px);transition:transform .25s,border-color .25s,background .25s}
+.case:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.35)}
+.case.on{background:rgba(255,255,255,.12);border-color:#fff}
+.case:focus-visible{outline:2px solid #4fd1db;outline-offset:3px}
+.case small{display:block;color:#9fb0c2;font-size:12px;letter-spacing:.4px}
+.case b{display:block;font-size:18px;margin:4px 0 2px}
+.case span{color:#c9d4e0;font-size:13px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:30px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:10px;font-weight:700;font-size:15px;transition:transform .2s,filter .2s}
+.btn:focus-visible{outline:2px solid #4fd1db;outline-offset:3px}
+.btn.go{background:#fff;color:var(--ink)}.btn.go:hover{transform:translateY(-2px)}
+.btn.ghost{color:#fff;border:1px solid rgba(255,255,255,.3)}.btn.ghost:hover{border-color:#fff}
+.pro .note{margin-top:28px;color:#7f93a8;font-size:12.5px}
+/* ---------- journey ---------- */
+.sec{width:min(1240px,100% - 40px);margin:0 auto;padding:76px 0}
+.jhead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.jhead .eyebrow{color:var(--mute)}
+.jhead h2{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.8px;margin:8px 0 4px;line-height:1.08}
+.jhead p{margin:0;color:var(--mute)}
+.ctrl{display:flex;gap:8px}
+.ctrl button{all:unset;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;font-weight:600;font-size:13.5px}
+.ctrl button:hover{border-color:var(--ink)}.ctrl button:focus-visible{outline:2px solid var(--c-shield)}
+.track{position:relative;height:30px;margin:0 0 8px}
+.track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:14px;height:2px;background:var(--line)}
+.track .fill{position:absolute;left:12.5%;top:14px;height:2px;width:0;background:linear-gradient(90deg,var(--c-spof),var(--c-shield),var(--c-brain),var(--c-copilot));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.token{position:absolute;top:3px;left:12.5%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ink);border:3px solid #fff;
+  box-shadow:0 0 0 2px var(--tc,var(--ink)),0 6px 16px -4px rgba(0,0,0,.4);transition:left .9s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.token::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--tc,var(--ink));opacity:0;animation:ping 1.8s infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.st{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;min-height:340px;display:flex;flex-direction:column;
+  transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s,box-shadow .6s,border-color .6s;opacity:.38;transform:translateY(10px)}
+.st::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;border-radius:14px 14px 0 0;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .7s .1s}
+.st.done,.st.on{opacity:1;transform:none}.st.done::before,.st.on::before{transform:scaleX(1)}
+.st.on{border-color:var(--c);box-shadow:0 18px 40px -22px color-mix(in srgb,var(--c) 70%,transparent)}
+.st .eyebrow{color:var(--c);font-size:11px;letter-spacing:1.6px}
+.st h3{font-size:19px;margin:8px 0 18px;line-height:1.25}
+.ans{font-size:clamp(30px,2.8vw,40px);font-weight:700;letter-spacing:-.8px;line-height:1;color:var(--c);min-height:40px}
+.lab{font-weight:600;margin:8px 0 14px;min-height:44px}
+.st ul{list-style:none;margin:0;padding:12px 0 0;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute);flex:1}
+.st li{display:flex;gap:8px;margin-bottom:7px}.st li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);margin-top:7px;opacity:.7}
+.open{margin-top:10px;font-weight:700;font-size:13.5px;color:var(--c);text-decoration:none;display:inline-flex;gap:6px}
+.open:hover{text-decoration:underline}
+/* the verdict */
+.verdict{margin-top:26px;border-radius:18px;padding:38px 40px;color:#fff;background:linear-gradient(120deg,#13202e,#1d2d3e 60%,#26394d);position:relative;overflow:hidden;
+  opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.verdict.on{opacity:1;transform:none;pointer-events:auto}
+.verdict::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--c-spof),var(--c-shield),var(--c-brain),var(--c-copilot))}
+.verdict .eyebrow{color:#9fb0c2}
+.verdict h3{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.5px;margin:10px 0 12px;line-height:1.15}
+.verdict p{font-size:18px;color:#d4dde7;max-width:70ch;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 26px}
+.chip{padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);min-width:150px}
+.chip b{display:block;font-size:24px;letter-spacing:-.4px}.chip small{color:#9fb0c2;font-size:12.5px}
+.verdict .btn.go{padding:12px 18px}
+/* ---------- the chain ---------- */
+.chain{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chain h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.6px;margin:8px 0 6px}
+.chain .sub{color:var(--mute);margin:0 0 34px;max-width:70ch}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:stretch}
+.tool{position:relative;padding:24px 22px;border:1px solid var(--line);margin-left:-1px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:background .25s}
+.tool:first-child{border-radius:14px 0 0 14px;margin-left:0}.tool:last-child{border-radius:0 14px 14px 0}
+.tool:hover{background:#fafbfc}
+.tool .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:700}
+.tool b{font-size:17px;margin-top:8px}.tool span{color:var(--mute);font-size:13.5px}
+.tool em{font-style:normal;margin-top:auto;padding-top:14px;font-size:12px;color:var(--dim)}
+.tool .h{align-self:flex-start;margin-top:10px;background:#f5f6f7;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font:600 11px/1.4 Consolas,monospace;color:var(--mute);font-style:normal}
+  font:600 10.5px/1.4 Consolas,monospace;color:var(--mute);white-space:nowrap}
+footer{padding:34px 20px 46px;text-align:center;color:var(--mute);font-size:13px}
+footer a{font-weight:600}
+@media (max-width:1000px){.stations,.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.track{display:none}.tool{margin:0;border-radius:14px!important}.tools{gap:12px}}
+@media (max-width:640px){.cases,.stations,.tools{grid-template-columns:1fr}.st{min-height:0}.verdict{padding:28px 22px}.pro-in{padding:40px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="pro" aria-labelledby="h1">
+  <canvas id="flock" aria-hidden="true"></canvas>
+  <div class="pro-in">
+    <div class="eyebrow"><i><b style="background:var(--c-spof)"></b><b style="background:var(--c-shield)"></b><b style="background:var(--c-brain)"></b><b style="background:var(--c-copilot)"></b></i>Materials Readiness</div>
+    <h1 id="h1">One missing part can <em>stop a refinery.</em></h1>
+    <p class="lead">Four tools ask the four questions that matter, in order, about the same part: is it a weak spot, what breaks in a crisis, is there another way, and should we buy. Pick a part and watch the answer build.</p>
+    <div class="cases" id="cases" role="radiogroup" aria-label="Choose a part"></div>
+    <div class="cta"><button class="btn go" id="play">▶&nbsp; Play the journey</button><a class="btn ghost" href="#chain">How the tools connect</a></div>
+    <div class="note">Sample data for a concept demonstration · runs in any browser, nothing to install</div>
+  </div>
+</section>
+
+<section class="sec" id="journey" aria-labelledby="jt">
+  <div class="jhead">
+    <div><div class="eyebrow">The journey of one part</div><h2 id="jt"></h2><p id="jsub"></p></div>
+    <div class="ctrl"><button id="prev" aria-label="Previous step">←</button><button id="next" aria-label="Next step">→</button><button id="replay">↺ Replay</button></div>
+  </div>
+  <div class="track" aria-hidden="true"><i class="fill" id="fill"></i><i class="token" id="token"></i></div>
+  <div class="stations" id="stations"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</section>
+
+<section class="chain" id="chain" aria-labelledby="ct"><div class="sec">
+  <div class="eyebrow" style="color:var(--mute)">Four tools, one chain</div>
+  <h2 id="ct">Each tool answers one question, then hands it on</h2>
+  <p class="sub">Every tool stays its own system, owned and improved by the team closest to its question. They share one catalogue of part numbers and pass their answers along in plain files, so the next tool starts where the last one stopped.</p>
+  <div class="tools" id="tools"></div>
+</div></section>
+
+<footer>Designed by Abdullah Aladhyani · Sample data, concept demonstration ·
+  <a href="https://github.com/A-a-a124/materials-readiness">Source on GitHub</a></footer>
+
+<script>
+const DATA={"parts": [{"id": "1000950001", "name": "Mech seal P-101A", "spof": {"level": "CRITICAL", "score": 100, "spof": true, "hold": 2, "safety": 2, "country": "Germany", "lead": 120, "machines": 2, "shelf": "D27-03-1"}, "shield": {"day": 40, "unit": "Crude Distillation Unit (CDU)", "scenario": "Supplier down: sole OEM of the CDU charge-pump seal"}, "brain": {"ways": 4, "best": {"conf": "Proven", "kind": "Standby machine", "ref": "P-101B", "avail": 1}, "theory": 0}, "copilot": {"decision": "Don't buy", "qty": 0, "landed": null, "saved": "212K", "route": null, "needed": null, "conf": "Proven"}}, {"id": "1000950009", "name": "Dry gas seal K-201", "spof": {"level": "CRITICAL", "score": 100, "spof": true, "hold": 0, "safety": 1, "country": "Switzerland", "lead": 180, "machines": 1, "shelf": "E08-07-2"}, "shield": {"day": 9, "unit": "Hydrocracker (HCU)", "scenario": "Hormuz closed 21 days"}, "brain": {"ways": 0, "best": null, "theory": 4}, "copilot": {"decision": "Buy", "qty": 1, "landed": "445K", "saved": null, "route": "Cape + Suez", "needed": null, "conf": null}}, {"id": "1000950023", "name": "Turbine governor valve", "spof": {"level": "CRITICAL", "score": 70, "spof": false, "hold": 2, "safety": 1, "country": "United Kingdom", "lead": 95, "machines": 1, "shelf": "false backup"}, "shield": {"day": 34, "unit": "Utilities - Steam & Power", "scenario": "Bab el-Mandeb closed 30 days"}, "brain": {"ways": 4, "best": {"conf": "Proven", "kind": "Repair a spare", "ref": "Turbine workshop (refurbish)", "avail": 1}, "theory": 0}, "copilot": {"decision": "Buy less", "qty": 1, "landed": "165K", "saved": null, "route": "None", "needed": 2, "conf": null}}]};
+const STEPS=[
+  {id:'spof',name:'SPOF Finder',q:'Is it a weak spot?',c:'var(--c-spof)',own:'Materials Services',hand:'spof_handoff.json',does:'Finds the single parts that could stop a critical machine on a normal day.'},
+  {id:'shield',name:'Resilience Shield',q:'What breaks in a crisis?',c:'var(--c-shield)',own:'Supply chain planning',hand:'secure_list.csv',does:'Closes a sea lane or loses a supplier, and shows which unit stops first, and when.'},
+  {id:'brain',name:'Materials Brain',q:'Is there another way?',c:'var(--c-brain)',own:'Maintenance engineering',hand:'alternatives.json',does:'Finds what else can do the same job: another number, another site, a repair.'},
+  {id:'copilot',name:'Procurement Copilot',q:'Buy, or not?',c:'var(--c-copilot)',own:'Procurement',hand:'',does:'Turns the three answers into one buying decision, with route, quantity and cost.'}];
+const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=DATA.parts; let part=P[0], step=-1, timer=null;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+// what each tool said about the part, turned into one station card
+function station(i,p){const s=p.spof,h=p.shield,b=p.brain,c=p.copilot;
+  if(i===0)return {ans:`${s.level} ${s.score}`,num:s.score,lab:s.spof?'Single point of failure':s.shelf==='false backup'?'Critical, with a false backup':'Critical part',
+    facts:[`Can stop ${plural(s.machines,'critical machine')}`,`${s.hold} on the shelf, safety stock ${s.safety}`,`One supplier (${s.country}), about ${s.lead} days away`,
+      s.shelf==='false backup'?'Its shelves are all in one building':`One shelf only: ${s.shelf}`]};
+  if(i===1)return {ans:`Day ${h.day}`,num:h.day,lab:`${h.unit} stops`,facts:[`Scenario: ${h.scenario}`,'The first unit to stop in this crisis']};
+  if(i===2)return b.best?{ans:b.best.conf,lab:`${b.best.kind}, ${b.best.avail} available`,facts:[`${plural(b.ways,'way')} to do its job`,b.best.conf==='Proven'?'Used before in this plant':'Approved, or the same specification']}
+    :{ans:'None',lab:'No proven or tested alternative',facts:[`${plural(b.theory,'theoretical match')} only`,'Theoretical matches never stop a purchase','Validation path: test, engineer approval, MOC']};
+  const d=c.decision;return {ans:d,lab:d==="Don't buy"?'An alternative already covers the need':d==='Buy less'?`Buy ${c.qty}, not ${c.needed||c.qty+1}`:`Buy ${plural(c.qty,'unit')} now`,
+    facts:d==="Don't buy"?[c.saved?`SAR ${c.saved} not spent`:'No purchase order needed',`Confidence: ${c.conf||'Proven'}`]
+      :[c.landed?`Landed cost SAR ${c.landed}`:'',c.route&&c.route!=='None'?`Route: ${c.route}`:'Route risk: none',d==='Buy less'?'The rest is covered by a proven alternative':''].filter(Boolean)};}
+
+function verdict(p){const s=p.spof,h=p.shield,b=p.brain,c=p.copilot,unit=h.unit.replace(/ \(.*\)/,'');
+  if(c.decision==="Don't buy")return `${p.name} could stop the ${unit} on day ${h.day}. A ${b.best?b.best.conf.toLowerCase():'proven'} alternative is already in the plant, so nothing needs to be bought${c.saved?` and SAR ${c.saved} stays unspent`:''}.`;
+  if(c.decision==='Buy')return `${p.name} has ${s.hold} on the shelf and no approved alternative. ${h.scenario} would stop the ${unit} on day ${h.day}. The answer is to buy ${plural(c.qty,'unit')} now.`;
+  return `${p.name} looks backed up${s.shelf==='false backup'?', but every spare sits in one building':''}. ${h.scenario} would stop ${unit} on day ${h.day}. A ${b.best?b.best.conf.toLowerCase()+' '+b.best.kind.toLowerCase():'proven alternative'} covers part of the need, so buy ${c.qty} instead of ${c.needed||c.qty+1}.`;}
+
+function cases(){$('#cases').innerHTML=P.map((p,i)=>`<button class="case ${p===part?'on':''}" role="radio" aria-checked="${p===part}" data-i="${i}">
+  <small>SAP ${p.id}</small><b>${esc(p.name)}</b><span>${esc(p.shield.unit)}</span></button>`).join('')}
+function draw(){
+  $('#jt').textContent=part.name; $('#jsub').textContent=`SAP ${part.id} · ${part.shield.unit} · four questions, four tools`;
+  $('#stations').innerHTML=STEPS.map((t,i)=>{const s=station(i,part);return `<article class="st" style="--c:${t.c}" data-i="${i}">
+    <div class="eyebrow">Step ${i+1} · ${t.name}</div><h3>${t.q}</h3>
+    <div class="ans" data-num="${s.num??''}">${esc(s.ans)}</div><div class="lab">${esc(s.lab)}</div>
+    <ul>${s.facts.slice(0,3).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+    <a class="open" href="${t.id}/#part=${part.id}">Open in ${t.name} →</a></article>`}).join('');
+  const c=part.copilot,money=c.decision==="Don't buy"?[c.saved?'SAR '+c.saved:'0','not spent']:[c.landed?'SAR '+c.landed:'—','committed'];
+  $('#verdict').innerHTML=`<div class="eyebrow">The verdict · four questions, one part, one decision</div><h3>${esc(c.decision)}.</h3><p>${esc(verdict(part))}</p>
+    <div class="chips"><div class="chip"><b>Day ${part.shield.day}</b><small>first unit stops</small></div><div class="chip"><b>${esc(part.spof.level)} ${part.spof.score}</b><small>weak-spot score</small></div>
+    <div class="chip"><b>${esc(money[0])}</b><small>${money[1]}</small></div></div>
+    <a class="btn go" href="spof/#part=${part.id}">Walk it through the four tools →</a>`;
+  go(step,true)}
+// move the journey to step i (-1 = nothing yet, 4 = verdict)
+function go(i,quiet){step=Math.max(-1,Math.min(4,i));
+  document.querySelectorAll('.st').forEach((el,k)=>{el.classList.toggle('on',k===step);el.classList.toggle('done',k<step);
+    if(k===step&&!quiet)countUp(el.querySelector('.ans'))});
+  const k=Math.max(0,Math.min(3,step)),pct=[0,1,2,3].map(x=>12.5+x*25)[k];
+  $('#token').style.left=pct+'%';$('#token').style.setProperty('--tc',step<0?'var(--ink)':STEPS[k].c);
+  $('#fill').style.width=(step<=0?0:Math.min(3,step)*25)+'%';
+  $('#verdict').classList.toggle('on',step>=4)}
+function countUp(el){const n=+el.dataset.num;if(!n||RM)return;const txt=el.textContent,t0=performance.now();
+  const f=now=>{const k=Math.min(1,(now-t0)/900),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=txt.replace(String(n),v);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function play(){clearInterval(timer);$('#journey').scrollIntoView({behavior:RM?'auto':'smooth'});go(-1,true);let i=-1;
+  timer=setInterval(()=>{i++;go(i);if(i>=4)clearInterval(timer)},RM?400:2400);setTimeout(()=>{if(i<0){i=0;go(0)}},RM?50:700)}
+function stop(){clearInterval(timer)}
+function choose(i){part=P[i];cases();stop();draw();history.replaceState(null,'','#part='+part.id)}
+
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(b)choose(+b.dataset.i)});
+$('#cases').addEventListener('keydown',e=>{if(!/Arrow/.test(e.key))return;const i=(P.indexOf(part)+(/Right|Down/.test(e.key)?1:P.length-1))%P.length;choose(i);$('#cases').children[i].focus()});
+$('#play').onclick=play; $('#replay').onclick=play;
+$('#next').onclick=()=>{stop();go(step+1)}; $('#prev').onclick=()=>{stop();go(step-1)};
+$('#stations').addEventListener('click',e=>{const s=e.target.closest('.st');if(s&&!e.target.closest('a')){stop();go(+s.dataset.i)}});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&e.target===document.body){stop();go(step+1)}if(e.key==='ArrowLeft'&&e.target===document.body){stop();go(step-1)}});
+$('#tools').innerHTML=STEPS.map((t,i)=>`<a class="tool" style="--c:${t.c}" href="${t.id}/"><span class="n">${i+1}</span><b>${t.name}</b><span>${t.does}</span>
+  <em>Proposed owner: ${t.own}</em>${t.hand?`<i class="h">hands on: ${t.hand} →</i>`:`<i class="h">ends in: one decision</i>`}</a>`).join('');
+
+// arriving from a tool with #part=...: open that part with the whole journey shown
+const h=(location.hash.match(/part=(\d+)/)||[])[1], hi=P.findIndex(p=>p.id===h);
+// no part in the link: start from the part the visitor last carried through the tools, if it is one of ours
+const kept=(()=>{try{return sessionStorage.getItem('mr-part')}catch(e){return null}})(), ki=P.findIndex(p=>p.id===kept);
+if(hi<0&&ki>=0)part=P[ki];
+if(hi>=0){part=P[hi];cases();draw();go(4,true);requestAnimationFrame(()=>$('#journey').scrollIntoView())}else{cases();draw();go(-1,true)}
+
+// the flock: four colours flying as one formation, behind the opening words
+(()=>{const cv=$('#flock'),x=cv.getContext('2d'),COL=['#ff5a5a','#36c3cf','#5bd66a','#f2c46d'];let W,H,dpr,birds=[],run=true;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener('resize',size);
+  // four Vs, one per colour, flying one behind the other across the whole stage, then round again
+  for(let g=0;g<4;g++)for(let k=0;k<13;k++){const side=k%2?1:-1,row=Math.ceil(k/2);birds.push({g,ox:-row*30-g*150,oy:side*row*19+(g%2?26:-26),ph:Math.random()*6.28,x:NaN,y:0})}
+  const lead=t=>{const u=(t/46)%1;return {x:-.15*W+u*1.6*W,y:H*(.36+.12*Math.sin(t*.21))+H*.06*Math.sin(t*.53)}};
+  function frame(ms){if(!run)return;const t=ms/1000+8;x.clearRect(0,0,W,H);
+    for(const b of birds){const L=lead(t),L2=lead(t+.4),ang=Math.atan2(L2.y-L.y,L2.x-L.x);
+      const tx=L.x+Math.cos(ang)*b.ox-Math.sin(ang)*b.oy+Math.sin(t*1.3+b.ph)*4,ty=L.y+Math.sin(ang)*b.ox+Math.cos(ang)*b.oy+Math.cos(t*1.1+b.ph)*4;
+      if(isNaN(b.x)||Math.abs(tx-b.x)>W*.5){b.x=tx;b.y=ty}b.x+=(tx-b.x)*.08;b.y+=(ty-b.y)*.08;const fl=Math.sin(t*7+b.ph)*3;
+      x.save();x.translate(b.x,b.y);x.rotate(ang);x.strokeStyle=COL[b.g];x.globalAlpha=.6;x.lineWidth=1.8;x.lineCap='round';x.beginPath();
+      x.moveTo(-9,-6-fl);x.lineTo(0,0);x.lineTo(-9,6+fl);x.stroke();x.restore()}
+    requestAnimationFrame(frame)}
+  if(RM){return}
+  new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;if(run&&!was)requestAnimationFrame(frame)}).observe(cv);
+  requestAnimationFrame(frame)})();
+</script>
+<script src="suite/flight.js" data-step="hub" data-root="./"></script>
+</body>
+</html>

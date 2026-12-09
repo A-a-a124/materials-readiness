@@ -1,0 +1,37 @@
+/* Materials Readiness: the one bar every page shares. It replaces each tool's own suite bar on the published site. */
+:root{--fl-h:50px;--fl-ink:#1d2d3e;--fl-ink2:#2b3d52;--fl-line:#3d5166;--fl-text:#eef2f6;--fl-mute:#9fb0c2;
+  --c-spof:#bb0000;--c-shield:#0f828f;--c-brain:#188918;--c-copilot:#b07300}
+nav[aria-label="Materials Readiness suite"]{display:none!important}
+body.mrb-on{padding-top:var(--fl-h)!important}
+.mrb{position:fixed;inset:0 0 auto 0;height:var(--fl-h);z-index:2147483000;display:flex;align-items:center;gap:18px;padding:0 18px;
+  background:var(--fl-ink);color:var(--fl-text);font:500 13px/1.2 "72","Segoe UI",Arial,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.25),0 6px 18px -12px rgba(0,0,0,.6)}
+.mrb a{color:inherit;text-decoration:none}
+.mrb-brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:700;font-size:14px;letter-spacing:.1px}
+.mrb-mark{display:grid;grid-template-columns:repeat(2,7px);gap:3px}
+.mrb-mark i{width:7px;height:7px;border-radius:2px;display:block}
+.mrb-steps{display:flex;align-items:center;gap:0;margin:0 auto;position:relative}
+.mrb-step{position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;color:var(--fl-mute);white-space:nowrap;transition:color .25s,background .25s}
+.mrb-step b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--fl-line);font-size:11.5px;font-weight:700;color:var(--fl-mute);transition:all .3s}
+.mrb-step span small{display:block;font-size:10px;letter-spacing:.9px;text-transform:uppercase;opacity:.75;font-weight:700}
+.mrb-step span{font-weight:600;line-height:1.15}
+.mrb-step:hover{color:#fff;background:rgba(255,255,255,.06)}
+.mrb-step:hover b{border-color:var(--c)}
+.mrb-step.done b{border-color:var(--c);color:#fff}
+.mrb-step.on{color:#fff;background:rgba(255,255,255,.08)}
+.mrb-step.on b{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.mrb-link{width:26px;height:1.5px;background:var(--fl-line);flex:none;position:relative;overflow:hidden}
+.mrb-link.done::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--a),var(--b))}
+.mrb-right{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.mrb-part{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--fl-line);border-radius:8px;color:var(--fl-mute);font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.mrb-part b{color:#fff;font-weight:700}
+.mrb-next{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:var(--c);color:#fff!important;font-weight:700;transition:filter .2s,transform .2s}
+.mrb-next:hover{filter:brightness(1.12);transform:translateX(2px)}
+.mrb-wipe{position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--c);transform-origin:left;animation:flWipe .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flWipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.mrb-step.on.arrive b{animation:flPop .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes flPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (max-width:1180px){.mrb-step span small{display:none}.mrb-part{display:none}}
+@media (max-width:860px){.mrb-step span{display:none}.mrb-step{padding:6px}.mrb-link{width:14px}.mrb-brand>span:last-child{display:none}}
+@media (max-width:520px){.mrb{gap:10px;padding:0 10px}.mrb-next span{display:none}}
+@media (prefers-reduced-motion:reduce){.mrb *{animation:none!important;transition:none!important}}
+@media print{.mrb{display:none!important}body.mrb-on{padding-top:0!important}}

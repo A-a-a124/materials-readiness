@@ -1,0 +1,114 @@
+[
+ {
+  "id": "1000950001",
+  "name": "Mech seal P-101A",
+  "spof": {
+   "level": "CRITICAL",
+   "score": 100,
+   "spof": true,
+   "hold": 2,
+   "safety": 2,
+   "country": "Germany",
+   "lead": 120,
+   "machines": 2,
+   "shelf": "D27-03-1"
+  },
+  "shield": {
+   "day": 40,
+   "unit": "Crude Distillation Unit (CDU)",
+   "scenario": "Supplier down: sole OEM of the CDU charge-pump seal"
+  },
+  "brain": {
+   "ways": 4,
+   "best": {
+    "conf": "Proven",
+    "kind": "Standby machine",
+    "ref": "P-101B",
+    "avail": 1
+   },
+   "theory": 0
+  },
+  "copilot": {
+   "decision": "Don't buy",
+   "qty": 0,
+   "landed": null,
+   "saved": "212K",
+   "route": null,
+   "needed": null,
+   "conf": "Proven"
+  }
+ },
+ {
+  "id": "1000950009",
+  "name": "Dry gas seal K-201",
+  "spof": {
+   "level": "CRITICAL",
+   "score": 100,
+   "spof": true,
+   "hold": 0,
+   "safety": 1,
+   "country": "Switzerland",
+   "lead": 180,
+   "machines": 1,
+   "shelf": "E08-07-2"
+  },
+  "shield": {
+   "day": 9,
+   "unit": "Hydrocracker (HCU)",
+   "scenario": "Hormuz closed 21 days"
+  },
+  "brain": {
+   "ways": 0,
+   "best": null,
+   "theory": 4
+  },
+  "copilot": {
+   "decision": "Buy",
+   "qty": 1,
+   "landed": "445K",
+   "saved": null,
+   "route": "Cape + Suez",
+   "needed": null,
+   "conf": null
+  }
+ },
+ {
+  "id": "1000950023",
+  "name": "Turbine governor valve",
+  "spof": {
+   "level": "CRITICAL",
+   "score": 70,
+   "spof": false,
+   "hold": 2,
+   "safety": 1,
+   "country": "United Kingdom",
+   "lead": 95,
+   "machines": 1,
+   "shelf": "false backup"
+  },
+  "shield": {
+   "day": 34,
+   "unit": "Utilities - Steam & Power",
+   "scenario": "Bab el-Mandeb closed 30 days"
+  },
+  "brain": {
+   "ways": 4,
+   "best": {
+    "conf": "Proven",
+    "kind": "Repair a spare",
+    "ref": "Turbine workshop (refurbish)",
+    "avail": 1
+   },
+   "theory": 0
+  },
+  "copilot": {
+   "decision": "Buy less",
+   "qty": 1,
+   "landed": "165K",
+   "saved": null,
+   "route": "None",
+   "needed": 2,
+   "conf": null
+  }
+ }
+]
