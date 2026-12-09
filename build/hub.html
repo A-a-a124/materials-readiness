@@ -207,7 +207,7 @@ const h=(location.hash.match(/part=(\d+)/)||[])[1], hi=P.findIndex(p=>p.id===h);
 // no part in the link: start from the part the visitor last carried through the tools, if it is one of ours
 const kept=(()=>{try{return sessionStorage.getItem('mr-part')}catch(e){return null}})(), ki=P.findIndex(p=>p.id===kept);
 if(hi<0&&ki>=0)part=P[ki];
-if(hi>=0){part=P[hi];cases();draw();go(4,true);requestAnimationFrame(()=>$('#journey').scrollIntoView())}else{cases();draw();go(-1,true)}
+if(hi>=0){part=P[hi];cases();draw();go(4,true);setTimeout(()=>scrollTo({top:$('#journey').offsetTop-60,behavior:'auto'}),300)}else{cases();draw();go(-1,true)}
 
 // the flock: four colours flying as one formation, behind the opening words
 (()=>{const cv=$('#flock'),x=cv.getContext('2d'),COL=['#ff5a5a','#36c3cf','#5bd66a','#f2c46d'];let W,H,dpr,birds=[],run=true;
