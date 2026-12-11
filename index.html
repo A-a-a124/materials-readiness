@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Materials Readiness</title>
 <meta name="description" content="Four tools ask the four questions that matter about one spare part: weak spot, crisis, alternative, decision.">
+<link rel="icon" href="suite/icon.svg">
+<meta name="theme-color" content="#1d2d3e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Materials Readiness · one part, four questions, one decision">
+<meta property="og:description" content="Weak spot, crisis, alternative, decision: four tools follow the same spare part and end in one buying decision. Concept on sample data.">
+<meta property="og:url" content="https://a-a-a124.github.io/materials-readiness/">
+<meta property="og:image" content="https://a-a-a124.github.io/materials-readiness/suite/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="suite/flight.css">
 <style>
 :root{--bg:#f5f6f7;--panel:#fff;--ink:#1d2d3e;--mute:#556b82;--dim:#8396a8;--line:#d9dfe5;--deep:#0f1a26;
@@ -147,21 +155,24 @@ const P=DATA.parts; let part=P[0], step=-1, timer=null;
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 // what each tool said about the part, turned into one station card
+// how each kind of alternative reads inside a sentence
+const NOUN={'Standby machine':'standby machine','Repair a spare':'repaired spare','Same part, other number':'same part under another number','Safe substitute':'approved substitute','Other warehouse':'spare at another warehouse','Equivalent':'equivalent part'};
+const altName=b=>NOUN[b.kind]||b.kind.toLowerCase();
 function station(i,p){const s=p.spof,h=p.shield,b=p.brain,c=p.copilot;
   if(i===0)return {ans:`${s.level} ${s.score}`,num:s.score,lab:s.spof?'Single point of failure':s.shelf==='false backup'?'Critical, with a false backup':'Critical part',
     facts:[`Can stop ${plural(s.machines,'critical machine')}`,`${s.hold} on the shelf, safety stock ${s.safety}`,`One supplier (${s.country}), about ${s.lead} days away`,
       s.shelf==='false backup'?'Its shelves are all in one building':`One shelf only: ${s.shelf}`]};
   if(i===1)return {ans:`Day ${h.day}`,num:h.day,lab:`${h.unit} stops`,facts:[`Scenario: ${h.scenario}`,'The first unit to stop in this crisis']};
-  if(i===2)return b.best?{ans:b.best.conf,lab:`${b.best.kind}, ${b.best.avail} available`,facts:[`${plural(b.ways,'way')} to do its job`,b.best.conf==='Proven'?'Used before in this plant':'Approved, or the same specification']}
+  if(i===2)return b.best?{ans:b.best.conf,lab:`${b.best.kind}: ${b.best.ref.replace(/\s*\(.*\)$/,'')}, ${b.best.avail} available`,facts:[`${plural(b.ways,'way')} to do its job`,b.best.conf==='Proven'?'Used before in this plant':'Approved, or the same specification']}
     :{ans:'None',lab:'No proven or tested alternative',facts:[`${plural(b.theory,'theoretical match')} only`,'Theoretical matches never stop a purchase','Validation path: test, engineer approval, MOC']};
   const d=c.decision;return {ans:d,lab:d==="Don't buy"?'An alternative already covers the need':d==='Buy less'?`Buy ${c.qty}, not ${c.needed||c.qty+1}`:`Buy ${plural(c.qty,'unit')} now`,
     facts:d==="Don't buy"?[c.saved?`SAR ${c.saved} not spent`:'No purchase order needed',`Confidence: ${c.conf||'Proven'}`]
       :[c.landed?`Landed cost SAR ${c.landed}`:'',c.route&&c.route!=='None'?`Route: ${c.route}`:'Route risk: none',d==='Buy less'?'The rest is covered by a proven alternative':''].filter(Boolean)};}
 
 function verdict(p){const s=p.spof,h=p.shield,b=p.brain,c=p.copilot,unit=h.unit.replace(/ \(.*\)/,'');
-  if(c.decision==="Don't buy")return `${p.name} could stop the ${unit} on day ${h.day}. A ${b.best?b.best.conf.toLowerCase():'proven'} alternative is already in the plant, so nothing needs to be bought${c.saved?` and SAR ${c.saved} stays unspent`:''}.`;
-  if(c.decision==='Buy')return `${p.name} has ${s.hold} on the shelf and no approved alternative. ${h.scenario} would stop the ${unit} on day ${h.day}. The answer is to buy ${plural(c.qty,'unit')} now.`;
-  return `${p.name} looks backed up${s.shelf==='false backup'?', but every spare sits in one building':''}. ${h.scenario} would stop ${unit} on day ${h.day}. A ${b.best?b.best.conf.toLowerCase()+' '+b.best.kind.toLowerCase():'proven alternative'} covers part of the need, so buy ${c.qty} instead of ${c.needed||c.qty+1}.`;}
+  if(c.decision==="Don't buy")return `In the crisis “${h.scenario}”, ${p.name} stops the ${unit} on day ${h.day}. A ${b.best?b.best.conf.toLowerCase():'proven'} alternative is already in the plant, so nothing needs to be bought${c.saved?` and SAR ${c.saved} stays unspent`:''}.`;
+  if(c.decision==='Buy')return `${p.name} has ${s.hold?s.hold:'none'} on the shelf and no approved alternative. In the crisis “${h.scenario}”, the ${unit} stops on day ${h.day}. The answer is to buy ${plural(c.qty,'unit')} now.`;
+  return `${p.name} looks backed up${s.shelf==='false backup'?', but every spare sits in one building':''}. In the crisis “${h.scenario}”, ${unit} stops on day ${h.day}. A ${b.best?b.best.conf.toLowerCase()+' '+altName(b.best):'proven alternative'} covers part of the need, so buy ${c.qty} instead of ${c.needed||c.qty+1}.`;}
 
 function cases(){$('#cases').innerHTML=P.map((p,i)=>`<button class="case ${p===part?'on':''}" role="radio" aria-checked="${p===part}" data-i="${i}">
   <small>SAP ${p.id}</small><b>${esc(p.name)}</b><span>${esc(p.shield.unit)}</span></button>`).join('')}
@@ -191,7 +202,7 @@ function countUp(el){const n=+el.dataset.num;if(!n||RM)return;const txt=el.textC
 function play(){clearInterval(timer);$('#journey').scrollIntoView({behavior:RM?'auto':'smooth'});go(-1,true);let i=-1;
   timer=setInterval(()=>{i++;go(i);if(i>=4)clearInterval(timer)},RM?400:2400);setTimeout(()=>{if(i<0){i=0;go(0)}},RM?50:700)}
 function stop(){clearInterval(timer)}
-function choose(i){part=P[i];cases();stop();draw();history.replaceState(null,'','#part='+part.id)}
+function choose(i){part=P[i];cases();stop();draw();history.replaceState(null,'','#part='+part.id);window.MRB&&MRB.setPart(part.id)}
 
 $('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(b)choose(+b.dataset.i)});
 $('#cases').addEventListener('keydown',e=>{if(!/Arrow/.test(e.key))return;const i=(P.indexOf(part)+(/Right|Down/.test(e.key)?1:P.length-1))%P.length;choose(i);$('#cases').children[i].focus()});
@@ -208,6 +219,7 @@ const h=(location.hash.match(/part=(\d+)/)||[])[1], hi=P.findIndex(p=>p.id===h);
 const kept=(()=>{try{return sessionStorage.getItem('mr-part')}catch(e){return null}})(), ki=P.findIndex(p=>p.id===kept);
 if(hi<0&&ki>=0)part=P[ki];
 if(hi>=0){part=P[hi];cases();draw();go(4,true);setTimeout(()=>scrollTo({top:$('#journey').offsetTop-60,behavior:'auto'}),300)}else{cases();draw();go(-1,true)}
+addEventListener('load',()=>window.MRB&&MRB.setPart(part.id));
 
 // the flock: four colours flying as one formation, behind the opening words
 (()=>{const cv=$('#flock'),x=cv.getContext('2d'),COL=['#ff5a5a','#36c3cf','#5bd66a','#f2c46d'];let W,H,dpr,birds=[],run=true;

@@ -42,6 +42,8 @@
     let last = location.hash;
     const follow = () => { if (location.hash === last) return; last = location.hash; const p = partOf(); if (p && p !== part) { part = p; store.set('mr-part', p); store.set('mr-from', String(idx)); render(); } };
     addEventListener('hashchange', follow); setInterval(follow, 700);
+    // the home page tells the bar which part is picked there, so "Start the journey" carries it
+    window.MRB = { setPart: p => { if (p && p !== part) { part = p; store.set('mr-part', p); render(); } } };
     // arriving mid-journey with a part: skip a tool's first-visit guide so the part shows at once (Help still opens it)
     const INTRO = { brain: '#guide' }[here];
     if (INTRO && part && store.get('mr-journey')) { let n = 0; const t = setInterval(() => { const g = document.querySelector(INTRO); if (g) g.style.display = 'none'; if (++n > 12) clearInterval(t); }, 150); }

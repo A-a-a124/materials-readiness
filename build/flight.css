@@ -26,11 +26,14 @@ body.mrb-on{padding-top:var(--fl-h)!important}
 .mrb-part b{color:#fff;font-weight:700}
 .mrb-next{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:var(--c);color:#fff!important;font-weight:700;transition:filter .2s,transform .2s}
 .mrb-next:hover{filter:brightness(1.12);transform:translateX(2px)}
+.mrb a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mrb-wipe{position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--c);transform-origin:left;animation:flWipe .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes flWipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .mrb-step.on.arrive b{animation:flPop .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes flPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
-@media (max-width:1180px){.mrb-step span small{display:none}.mrb-part{display:none}}
+@media (max-width:1440px){.mrb-step span small{display:none}}
+@media (max-width:1280px){.mrb-part{display:none}}
+@media (max-width:1060px){.mrb-step span{display:none}.mrb-step{padding:6px}}
 @media (max-width:860px){.mrb-step span{display:none}.mrb-step{padding:6px}.mrb-link{width:14px}.mrb-brand>span:last-child{display:none}}
 @media (max-width:520px){.mrb{gap:10px;padding:0 10px}.mrb-next span{display:none}}
 @media (prefers-reduced-motion:reduce){.mrb *{animation:none!important;transition:none!important}}

@@ -16,7 +16,7 @@ The home page plays the journey of one part through all four tools and ends in o
 ## How it is built
 - Each tool stays its own system: its page is copied unchanged, except that its links point at the site folders and the shared bar (`suite/`) is added.
 - The home page's facts are **read from the tools' own pages** (`build/extract.cjs`), so it never says something a tool does not.
-- Rebuild with `python build/build.py` (needs the four tool folders next to this one, Node and Microsoft Edge).
+- Rebuild with `python build/build.py` (needs the four tool folders next to this one, Node and Microsoft Edge). Check with `node build/audit.cjs <site-url>` (every page, laptop and phone, no errors, nothing under the bar, no broken links) and `node build/barfit.cjs` (the bar fits at every width).
 
 ## Important
 All parts, suppliers, stock and figures are **sample data** for a concept demonstration. Everything runs in the browser; no data leaves the computer.

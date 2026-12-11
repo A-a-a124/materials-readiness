@@ -1,2 +1,3 @@
 build/raw_facts.json
+build/last_*.log
 __pycache__/

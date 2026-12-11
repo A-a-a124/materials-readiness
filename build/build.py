@@ -4,7 +4,7 @@ The tools are copied as they are; only their cross-links are pointed at the site
 The hub's facts are read from the tools' own pages (extract.cjs), so the hub never says something a tool does not.
 Run:  python build/build.py      (from the readiness-site folder)
 """
-import functools, http.server, json, re, shutil, socketserver, subprocess, sys, threading
+import contextlib, functools, http.server, json, re, shutil, socketserver, subprocess, sys, threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,21 +23,39 @@ LINKS = {  # how the tools link to each other in the working folder, and where t
     '../../procurement-copilot/out/copilot.html': '../copilot/',
 }
 HEROES = ['1000950001', '1000950009', '1000950023']
+NAMES = {'spof': '1 · SPOF Finder', 'shield': '2 · Resilience Shield', 'brain': '3 · Materials Brain', 'copilot': '4 · Procurement Copilot'}
+
+
+@contextlib.contextmanager
+def served(folder):
+    """Serve a folder on a free local port for the headless-browser steps; yields the base URL."""
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    with socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder))) as srv:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            yield f'http://127.0.0.1:{srv.server_address[1]}/'
+        finally:
+            srv.shutdown()
 
 
 def copy_tools():
     (SITE / 'suite').mkdir(exist_ok=True)
-    for f in ('flight.css', 'flight.js'):
+    for f in ('flight.css', 'flight.js', 'icon.svg'):
         shutil.copy(HERE / f, SITE / 'suite' / f)
     for folder, src in TOOLS.items():
         html = src.read_text(encoding='utf-8')
         for old, new in LINKS.items():
             html = html.replace(old, new)
+        # each tool's own (hidden) suite bar links to its own file name, which on the site is ./
+        html = html.replace(f'data-href="{src.name}"', 'data-href="./"')
         left = [m for m in re.findall(r"\.\./\.\./[\w-]+/out/[\w.]+\.html", html)]
         if left:
             sys.exit(f'{folder}: unmapped tool links {sorted(set(left))}')
         assert html.count('</head>') == 1 and html.rstrip().endswith('</html>'), folder
-        html = html.replace('</head>', '<link rel="stylesheet" href="../suite/flight.css">\n</head>', 1)
+        html = re.sub(r'<title>[^<]*</title>', f'<title>{NAMES[folder]} · Materials Readiness</title>', html, count=1)
+        icon = '' if re.search(r'rel="(shortcut )?icon"', html) else '<link rel="icon" href="../suite/icon.svg">\n'
+        html = html.replace('</head>', icon + '<link rel="stylesheet" href="../suite/flight.css">\n</head>', 1)
         i = html.rfind('</body>')
         html = html[:i] + f'<script src="../suite/flight.js" data-step="{folder}" data-root="../"></script>\n' + html[i:]
         (SITE / folder).mkdir(exist_ok=True)
@@ -46,19 +64,20 @@ def copy_tools():
 
 
 def read_tools():
-    """Serve the working folder on a free port and let extract.cjs read every tool's own answer for the hero parts."""
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a): pass
-    handler = functools.partial(Quiet, directory=str(ARAMCO))
-    with socketserver.TCPServer(('127.0.0.1', 0), handler) as srv:
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        out = HERE / 'raw_facts.json'
-        subprocess.run(['node', str(HERE / 'extract.cjs'), f'http://127.0.0.1:{srv.server_address[1]}/', str(out)], check=True)
-        srv.shutdown()
+    """Let extract.cjs read, from every tool's own page, what it says about the hero parts."""
+    out = HERE / 'raw_facts.json'
+    with served(ARAMCO) as base:
+        subprocess.run(['node', str(HERE / 'extract.cjs'), base, str(out)], check=True)
     raw = json.loads(out.read_text(encoding='utf-8'))
     if raw['errors']:
         sys.exit(f'page errors while reading the tools: {raw["errors"]}')
     return raw['facts']
+
+
+def preview():
+    """The picture shown when the link is shared in a chat or an email."""
+    with served(SITE) as base:
+        subprocess.run(['node', str(HERE / 'preview.cjs'), base, str(SITE / 'suite' / 'preview.png')], check=True)
 
 
 def need(pattern, text, what):
@@ -76,6 +95,10 @@ def facts_for(pid, f):
     machines = need(r'(\d+) critical machines? in (\d+) production units?', s, 'machines').group(1)
     shelf = 'false backup' if 'false backup' in s else need(r'It sits on one shelf \(([^)]+)\) in ([^.]+)\.', s, 'shelf').group(1)
     unit = need(r'until (.+?) U\d+ stops', sh['until'], 'unit').group(1)
+    # the countdown must belong to this part's story: the part is named in the why-card and runs out on or after the stop day
+    runs = int(need(r'runs out on day (\d+)', sh['why'] or '', 'run-out day').group(1))
+    if pid not in (sh['why'] or '') or int(sh['day']) > runs:
+        sys.exit(f'{pid}: Shield countdown {sh["day"]} does not match its why-card ({sh["why"][:200]})')
     ways = re.search(r'(\d+) way\(s\) to do its job', br)
     KINDS = r'(Standby machine|Repair a spare|Same part, other number|Safe substitute|Other warehouse|Equivalent)'
     opts = list(re.finditer(r'(Proven|Tested) ' + KINDS + r' ([^·]+?) · (\d+) avail\.', br))
@@ -119,4 +142,5 @@ if __name__ == '__main__':
               '|', x['brain']['best'], '|', x['copilot']['decision'], x['copilot']['qty'])
     (HERE / 'facts.json').write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding='utf-8')
     build_hub(facts)
+    preview()
     print('Built', SITE / 'index.html')
