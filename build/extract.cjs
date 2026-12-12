@@ -29,8 +29,8 @@ const txt = s => (s || '').replace(/\s+/g, ' ').trim();
       scenario: document.querySelector('.whycard .eyebrow')?.innerText.trim(), money: document.body.innerText.replace(/\s+/g, ' ').match(/Production at risk:? SAR [\d.]+[KMB]|avoids SAR [\d.]+[KMB] per day|Cost to secure now i? ?SAR [\d.]+[kKMB]/g), why: document.querySelector('.whycard')?.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) }));
     await open('materials-brain/out/genome_graph.html', id, '#detail');
     f.brain = await p.evaluate(() => ({ text: (document.getElementById('detail')?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 900) }));
-    await open('procurement-copilot/out/copilot.html', id, '.pass-grid');
-    f.copilot = await p.evaluate(() => { const t = s => (document.querySelector(s)?.innerText || '').replace(/\s+/g, ' ').trim();
+    await open('procurement-advisor/out/advisor.html', id, '.pass-grid');
+    f.advisor = await p.evaluate(() => { const t = s => (document.querySelector(s)?.innerText || '').replace(/\s+/g, ' ').trim();
       return { hero: t('.pass-hero'), grid: t('.pass-grid'), note: t('.pass-note'), stub: t('.pass-stub'), downtime: (document.body.innerText.match(/Downtime if missing SAR [\d.]+[KMB]\/day/) || [''])[0] }; });
   }
   fs.writeFileSync(out, JSON.stringify({ base, read: new Date().toISOString(), errors, facts }, null, 1));

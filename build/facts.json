@@ -35,7 +35,7 @@
    },
    "theory": 0
   },
-  "copilot": {
+  "advisor": {
    "decision": "Don't buy",
    "qty": 0,
    "landed": null,
@@ -76,7 +76,7 @@
    "best": null,
    "theory": 4
   },
-  "copilot": {
+  "advisor": {
    "decision": "Buy",
    "qty": 1,
    "landed": "445K",
@@ -122,7 +122,7 @@
    },
    "theory": 0
   },
-  "copilot": {
+  "advisor": {
    "decision": "Buy less",
    "qty": 1,
    "landed": "165K",

@@ -1,12 +1,12 @@
 // Materials Readiness: the shared bar. Shows the four steps, where you are, the part you carry, and the next step.
-// Each page loads it with <script src=".../suite/flight.js" data-step="spof|shield|brain|copilot|hub" data-root="../">.
+// Each page loads it with <script src=".../suite/flight.js" data-step="spof|shield|brain|advisor|hub" data-root="../">.
 (function () {
   const me = document.currentScript, here = me.dataset.step, root = me.dataset.root || '../';
   const STEPS = [
     { id: 'spof', n: 1, q: 'Weak spot', name: 'SPOF Finder', c: 'var(--c-spof)' },
     { id: 'shield', n: 2, q: 'Crisis', name: 'Resilience Shield', c: 'var(--c-shield)' },
     { id: 'brain', n: 3, q: 'Alternative', name: 'Materials Brain', c: 'var(--c-brain)' },
-    { id: 'copilot', n: 4, q: 'Decision', name: 'Procurement Copilot', c: 'var(--c-copilot)' }];
+    { id: 'advisor', n: 4, q: 'Decision', name: 'Procurement Advisor', c: 'var(--c-advisor)' }];
   const NAMES = { '1000950001': 'Mech seal P-101A', '1000950009': 'Dry gas seal K-201', '1000950023': 'Turbine governor valve' };
   const idx = STEPS.findIndex(s => s.id === here);
   const store = { get: k => { try { return sessionStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} } };

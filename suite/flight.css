@@ -1,7 +1,7 @@
 /* Materials Readiness: the one bar every page shares. It replaces each tool's own suite bar on the published site. */
 /* SAP shell bar colours: one blue for the active step and the next action, no per-tool colours */
 :root{--fl-h:50px;--fl-ink:#354a5f;--fl-ink2:#2b3d52;--fl-line:#5b738b;--fl-text:#ffffff;--fl-mute:#d1e8ff;
-  --c-spof:#0a6ed1;--c-shield:#0a6ed1;--c-brain:#0a6ed1;--c-copilot:#0a6ed1}
+  --c-spof:#0a6ed1;--c-shield:#0a6ed1;--c-brain:#0a6ed1;--c-advisor:#0a6ed1}
 nav[aria-label="Materials Readiness suite"]{display:none!important}
 body.mrb-on{padding-top:var(--fl-h)!important}
 .mrb{position:fixed;inset:0 0 auto 0;height:var(--fl-h);z-index:2147483000;display:flex;align-items:center;gap:18px;padding:0 18px;

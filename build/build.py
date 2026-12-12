@@ -14,16 +14,16 @@ TOOLS = {  # site folder: source page
     'spof': ARAMCO / 'spof/out/graph.html',
     'shield': ARAMCO / 'resilience-shield/out/dashboard.html',
     'brain': ARAMCO / 'materials-brain/out/genome_graph.html',
-    'copilot': ARAMCO / 'procurement-copilot/out/copilot.html',
+    'advisor': ARAMCO / 'procurement-advisor/out/advisor.html',
 }
 LINKS = {  # how the tools link to each other in the working folder, and where that lives on the site
     '../../spof/out/graph.html': '../spof/',
     '../../resilience-shield/out/dashboard.html': '../shield/',
     '../../materials-brain/out/genome_graph.html': '../brain/',
-    '../../procurement-copilot/out/copilot.html': '../copilot/',
+    '../../procurement-advisor/out/advisor.html': '../advisor/',
 }
 HEROES = ['1000950001', '1000950009', '1000950023']
-NAMES = {'spof': '1 · SPOF Finder', 'shield': '2 · Resilience Shield', 'brain': '3 · Materials Brain', 'copilot': '4 · Procurement Copilot'}
+NAMES = {'spof': '1 · SPOF Finder', 'shield': '2 · Resilience Shield', 'brain': '3 · Materials Brain', 'advisor': '4 · Procurement Advisor'}
 
 
 @contextlib.contextmanager
@@ -54,7 +54,7 @@ def copy_tools():
         for old, new in LINKS.items():
             html = html.replace(old, new)
         # each tool's own (hidden) suite bar links to its own file name, which on the site is ./
-        html = html.replace(f'data-href="{src.name}"', 'data-href="./"')
+        html = html.replace(f'data-href="{src.name}"', 'data-href="./"').replace(src.name, 'index.html')   # its own file is index.html on the site
         left = [m for m in re.findall(r"\.\./\.\./[\w-]+/out/[\w.]+\.html", html)]
         if left:
             sys.exit(f'{folder}: unmapped tool links {sorted(set(left))}')
@@ -94,7 +94,7 @@ def need(pattern, text, what):
 
 
 def facts_for(pid, f):
-    s, sh, br, co = f['spof']['text'], f['shield'], f['brain']['text'], f['copilot']
+    s, sh, br, co = f['spof']['text'], f['shield'], f['brain']['text'], f['advisor']
     level, score = need(r'(CRITICAL|HIGH|WATCH|OK) (\d+)', s, 'SPOF score').groups()
     hold, safety = need(r'We hold (\d+) against a safety stock of (\d+)', s, 'stock').groups()
     country, lead = need(r'Only one supplier \(([^)]+)\) delivers it, in about (\d+) days', s, 'supplier').groups()
@@ -113,21 +113,21 @@ def facts_for(pid, f):
     hero = co['hero'] + ' ' + co['stub']
     decision = "Don't buy" if "Don't buy" in co['hero'] else 'Buy less' if 'BUY LESS' in co['stub'] else 'Buy' if 'BUY' in co['stub'] else None
     if not decision:
-        sys.exit(f'{pid}: no Copilot decision in {hero}')
+        sys.exit(f'{pid}: no Advisor decision in {hero}')
     qty = need(r'QUANTITY (\d+)', co['grid'], 'quantity').group(1) if decision != "Don't buy" else '0'
     landed = re.search(r'LANDED SAR ([\d.]+[KM])', co['grid'])
     saved = re.search(r'Buying would cost SAR ([\d.]+[KM])', co['note'])
     route = re.search(r'ROUTE RISK (.+?) Decision memo', co['stub'])
     needed = re.search(r'Buy only \d+ of the (\d+) needed', co['note'])
-    # the money at stake: Shield's loss and cost to secure, and the downtime cost that Shield and Copilot must agree on
+    # the money at stake: Shield's loss and cost to secure, and the downtime cost that Shield and Advisor must agree on
     money = ' '.join(sh.get('money') or [])
     risk = need(r'Production at risk:? SAR ([\d.]+[KMB])', money, 'production at risk').group(1)
     secure = need(r'Cost to secure now i? ?SAR ([\d.]+[kKMB])', money, 'cost to secure').group(1)
     perday = need(r'avoids SAR ([\d.]+[KMB]) per day', money, 'loss per day').group(1)
-    downtime = need(r'SAR ([\d.]+[KMB])/day', co.get('downtime') or '', 'Copilot downtime').group(1)
+    downtime = need(r'SAR ([\d.]+[KMB])/day', co.get('downtime') or '', 'Advisor downtime').group(1)
     val = lambda v: float(v[:-1]) * {'K': 1e3, 'M': 1e6, 'B': 1e9}[v[-1].upper()]
     if abs(val(perday) - val(downtime)) > 1:
-        sys.exit(f'{pid}: Shield says SAR {perday}/day lost, Copilot says SAR {downtime}/day')
+        sys.exit(f'{pid}: Shield says SAR {perday}/day lost, Advisor says SAR {downtime}/day')
     return {
         'id': pid, 'name': f['spof']['title'],
         'money': {'risk': risk, 'secure': secure, 'perday': perday, 'risk_sar': val(risk), 'secure_sar': val(secure)},
@@ -136,7 +136,7 @@ def facts_for(pid, f):
         'shield': {'day': int(sh['day']), 'unit': unit, 'scenario': sh['scenario']},
         'brain': {'ways': int(ways.group(1)) if ways else 0, 'best': best and {'conf': best.group(1), 'kind': best.group(2).strip(), 'ref': best.group(3), 'avail': int(best.group(4))},
                   'theory': int(theory.group(1)) if theory else 0},
-        'copilot': {'decision': decision, 'qty': int(qty), 'landed': landed and landed.group(1), 'saved': saved and saved.group(1),
+        'advisor': {'decision': decision, 'qty': int(qty), 'landed': landed and landed.group(1), 'saved': saved and saved.group(1),
                     'route': route and route.group(1).strip(), 'needed': needed and int(needed.group(1)), 'conf': (re.search(r'CONFIDENCE (\w+)', co['hero']) or [None, None])[1]},
     }
 
@@ -157,7 +157,7 @@ if __name__ == '__main__':
     facts = [facts_for(pid, f) for pid, f in read_tools().items()]
     for x in facts:
         print('  ', x['id'], x['name'], '|', x['spof']['level'], x['spof']['score'], '| day', x['shield']['day'], x['shield']['unit'],
-              '|', x['brain']['best'], '|', x['copilot']['decision'], x['copilot']['qty'])
+              '|', x['brain']['best'], '|', x['advisor']['decision'], x['advisor']['qty'])
     (HERE / 'facts.json').write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding='utf-8')
     build_hub(facts)
     preview()

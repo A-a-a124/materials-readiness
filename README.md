@@ -9,7 +9,7 @@
 | 1 | [SPOF Finder](https://a-a-a124.github.io/materials-readiness/spof/) | Is it a weak spot? |
 | 2 | [Resilience Shield](https://a-a-a124.github.io/materials-readiness/shield/) | What breaks in a crisis? |
 | 3 | [Materials Brain](https://a-a-a124.github.io/materials-readiness/brain/) | Is there another way? |
-| 4 | [Procurement Copilot](https://a-a-a124.github.io/materials-readiness/copilot/) | Buy, or not? |
+| 4 | [Procurement Advisor](https://a-a-a124.github.io/materials-readiness/advisor/) | Buy, or not? |
 
 The home page plays the journey of one part through all four tools and ends in one decision. One shared bar on every page shows the four steps, where you are, the part you carry and the next step, so the four read as one system while each keeps its own colour and character.
 

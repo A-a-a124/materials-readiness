@@ -4,7 +4,7 @@ const { chromium } = require('C:/Users/Admin/edits/building100-video/node_module
 const fs = require('fs'), path = require('path');
 const base = process.argv[2] || 'http://localhost:8790/';
 const SITE = path.resolve(__dirname, '..');
-const PAGES = ['', 'spof/', 'shield/', 'brain/', 'copilot/'];
+const PAGES = ['', 'spof/', 'shield/', 'brain/', 'advisor/'];
 const SIZES = [['laptop', 1366, 768], ['phone', 375, 812]];
 (async () => {
   const b = await chromium.launch({ channel: 'msedge', headless: true });
