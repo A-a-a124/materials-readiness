@@ -1,3 +1,4 @@
 build/raw_facts.json
 build/last_*.log
+build/hub.v*.html
 __pycache__/

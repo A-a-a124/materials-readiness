@@ -1,6 +1,7 @@
 /* Materials Readiness: the one bar every page shares. It replaces each tool's own suite bar on the published site. */
-:root{--fl-h:50px;--fl-ink:#1d2d3e;--fl-ink2:#2b3d52;--fl-line:#3d5166;--fl-text:#eef2f6;--fl-mute:#9fb0c2;
-  --c-spof:#bb0000;--c-shield:#0f828f;--c-brain:#188918;--c-copilot:#b07300}
+/* SAP shell bar colours: one blue for the active step and the next action, no per-tool colours */
+:root{--fl-h:50px;--fl-ink:#354a5f;--fl-ink2:#2b3d52;--fl-line:#5b738b;--fl-text:#ffffff;--fl-mute:#d1e8ff;
+  --c-spof:#0a6ed1;--c-shield:#0a6ed1;--c-brain:#0a6ed1;--c-copilot:#0a6ed1}
 nav[aria-label="Materials Readiness suite"]{display:none!important}
 body.mrb-on{padding-top:var(--fl-h)!important}
 .mrb{position:fixed;inset:0 0 auto 0;height:var(--fl-h);z-index:2147483000;display:flex;align-items:center;gap:18px;padding:0 18px;
@@ -38,3 +39,12 @@ body.mrb-on{padding-top:var(--fl-h)!important}
 @media (max-width:520px){.mrb{gap:10px;padding:0 10px}.mrb-next span{display:none}}
 @media (prefers-reduced-motion:reduce){.mrb *{animation:none!important;transition:none!important}}
 @media print{.mrb{display:none!important}body.mrb-on{padding-top:0!important}}
+
+.mrb-mark i{background:#d1e8ff!important;opacity:.9}
+.mrb-wipe{display:none}
+.mrb{box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.mrb-step.on{background:rgba(255,255,255,.12)}
+.mrb-step.on b{box-shadow:none}
+.mrb-link.done::after{background:#0a6ed1}
+.mrb-next{border-radius:8px}
+.mrb-next:hover{transform:none;filter:brightness(1.1)}

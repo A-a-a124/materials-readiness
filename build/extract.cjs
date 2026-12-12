@@ -26,12 +26,12 @@ const txt = s => (s || '').replace(/\s+/g, ' ').trim();
       return { text: t(d && d.innerText).slice(0, 900), title: t(q('h2')?.innerText), lead: t([...(d ? d.querySelectorAll('p') : [])].map(x => x.innerText).find(x => /runs out|could stop|If this part/i.test(x))) }; });
     await open('resilience-shield/out/dashboard.html', id, '.whycard');
     f.shield = await p.evaluate(() => ({ day: document.getElementById('num')?.innerText, until: document.getElementById('cnt-t')?.innerText.replace(/\s+/g, ' ').trim(),
-      scenario: document.querySelector('.whycard .eyebrow')?.innerText.trim(), why: document.querySelector('.whycard')?.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) }));
+      scenario: document.querySelector('.whycard .eyebrow')?.innerText.trim(), money: document.body.innerText.replace(/\s+/g, ' ').match(/Production at risk:? SAR [\d.]+[KMB]|avoids SAR [\d.]+[KMB] per day|Cost to secure now i? ?SAR [\d.]+[kKMB]/g), why: document.querySelector('.whycard')?.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) }));
     await open('materials-brain/out/genome_graph.html', id, '#detail');
     f.brain = await p.evaluate(() => ({ text: (document.getElementById('detail')?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 900) }));
     await open('procurement-copilot/out/copilot.html', id, '.pass-grid');
     f.copilot = await p.evaluate(() => { const t = s => (document.querySelector(s)?.innerText || '').replace(/\s+/g, ' ').trim();
-      return { hero: t('.pass-hero'), grid: t('.pass-grid'), note: t('.pass-note'), stub: t('.pass-stub') }; });
+      return { hero: t('.pass-hero'), grid: t('.pass-grid'), note: t('.pass-note'), stub: t('.pass-stub'), downtime: (document.body.innerText.match(/Downtime if missing SAR [\d.]+[KMB]\/day/) || [''])[0] }; });
   }
   fs.writeFileSync(out, JSON.stringify({ base, read: new Date().toISOString(), errors, facts }, null, 1));
   await b.close(); console.log('ok', errors.length ? errors : 'no page errors');

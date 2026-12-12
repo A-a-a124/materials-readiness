@@ -39,6 +39,12 @@ def served(folder):
             srv.shutdown()
 
 
+def stamp():
+    """A short fingerprint of the shared bar, added to its links so browsers never keep an old copy."""
+    import hashlib
+    return hashlib.sha1(b''.join((HERE / f).read_bytes() for f in ('flight.css', 'flight.js'))).hexdigest()[:8]
+
+
 def copy_tools():
     (SITE / 'suite').mkdir(exist_ok=True)
     for f in ('flight.css', 'flight.js', 'icon.svg'):
@@ -55,9 +61,9 @@ def copy_tools():
         assert html.count('</head>') == 1 and html.rstrip().endswith('</html>'), folder
         html = re.sub(r'<title>[^<]*</title>', f'<title>{NAMES[folder]} · Materials Readiness</title>', html, count=1)
         icon = '' if re.search(r'rel="(shortcut )?icon"', html) else '<link rel="icon" href="../suite/icon.svg">\n'
-        html = html.replace('</head>', icon + '<link rel="stylesheet" href="../suite/flight.css">\n</head>', 1)
+        html = html.replace('</head>', icon + f'<link rel="stylesheet" href="../suite/flight.css?v={stamp()}">\n</head>', 1)
         i = html.rfind('</body>')
-        html = html[:i] + f'<script src="../suite/flight.js" data-step="{folder}" data-root="../"></script>\n' + html[i:]
+        html = html[:i] + f'<script src="../suite/flight.js?v={stamp()}" data-step="{folder}" data-root="../"></script>\n' + html[i:]
         (SITE / folder).mkdir(exist_ok=True)
         (SITE / folder / 'index.html').write_text(html, encoding='utf-8')
         print(f'  {folder:8} {len(html) // 1024:5} KB  <- {src.relative_to(ARAMCO)}')
@@ -113,8 +119,18 @@ def facts_for(pid, f):
     saved = re.search(r'Buying would cost SAR ([\d.]+[KM])', co['note'])
     route = re.search(r'ROUTE RISK (.+?) Decision memo', co['stub'])
     needed = re.search(r'Buy only \d+ of the (\d+) needed', co['note'])
+    # the money at stake: Shield's loss and cost to secure, and the downtime cost that Shield and Copilot must agree on
+    money = ' '.join(sh.get('money') or [])
+    risk = need(r'Production at risk:? SAR ([\d.]+[KMB])', money, 'production at risk').group(1)
+    secure = need(r'Cost to secure now i? ?SAR ([\d.]+[kKMB])', money, 'cost to secure').group(1)
+    perday = need(r'avoids SAR ([\d.]+[KMB]) per day', money, 'loss per day').group(1)
+    downtime = need(r'SAR ([\d.]+[KMB])/day', co.get('downtime') or '', 'Copilot downtime').group(1)
+    val = lambda v: float(v[:-1]) * {'K': 1e3, 'M': 1e6, 'B': 1e9}[v[-1].upper()]
+    if abs(val(perday) - val(downtime)) > 1:
+        sys.exit(f'{pid}: Shield says SAR {perday}/day lost, Copilot says SAR {downtime}/day')
     return {
         'id': pid, 'name': f['spof']['title'],
+        'money': {'risk': risk, 'secure': secure, 'perday': perday, 'risk_sar': val(risk), 'secure_sar': val(secure)},
         'spof': {'level': level, 'score': int(score), 'spof': 'SINGLE POINT OF FAILURE' in s, 'hold': int(hold), 'safety': int(safety),
                  'country': country, 'lead': int(lead), 'machines': int(machines), 'shelf': shelf},
         'shield': {'day': int(sh['day']), 'unit': unit, 'scenario': sh['scenario']},
@@ -129,7 +145,9 @@ def build_hub(facts):
     tpl = (HERE / 'hub.html').read_text(encoding='utf-8')
     data = json.dumps({'parts': facts}, ensure_ascii=False)
     assert tpl.count('/*FACTS*/null') == 1
-    (SITE / 'index.html').write_text(tpl.replace('/*FACTS*/null', data), encoding='utf-8')
+    v = stamp()
+    html = tpl.replace('/*FACTS*/null', data).replace('href="suite/flight.css"', f'href="suite/flight.css?v={v}"').replace('src="suite/flight.js"', f'src="suite/flight.js?v={v}"')
+    (SITE / 'index.html').write_text(html, encoding='utf-8')
 
 
 if __name__ == '__main__':

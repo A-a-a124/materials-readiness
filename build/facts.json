@@ -2,6 +2,13 @@
  {
   "id": "1000950001",
   "name": "Mech seal P-101A",
+  "money": {
+   "risk": "4.63B",
+   "secure": "608k",
+   "perday": "12.0M",
+   "risk_sar": 4630000000.0,
+   "secure_sar": 608000.0
+  },
   "spof": {
    "level": "CRITICAL",
    "score": 100,
@@ -41,6 +48,13 @@
  {
   "id": "1000950009",
   "name": "Dry gas seal K-201",
+  "money": {
+   "risk": "1.75B",
+   "secure": "5.0M",
+   "perday": "8.0M",
+   "risk_sar": 1750000000.0,
+   "secure_sar": 5000000.0
+  },
   "spof": {
    "level": "CRITICAL",
    "score": 100,
@@ -75,6 +89,13 @@
  {
   "id": "1000950023",
   "name": "Turbine governor valve",
+  "money": {
+   "risk": "968.5M",
+   "secure": "621k",
+   "perday": "15.0M",
+   "risk_sar": 968500000.0,
+   "secure_sar": 621000.0
+  },
   "spof": {
    "level": "CRITICAL",
    "score": 70,
